@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Media Pembelajaran Digital</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #a8c0ff, #fbc2eb);
+      margin: 0;
+      padding: 0;
+      text-align: center;
+      color: #333;
+    }
+    header {
+      background: rgba(255, 255, 255, 0.3);
+      backdrop-filter: blur(6px);
+      padding: 30px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+    h1 {
+      font-size: 2.2em;
+      margin: 0;
+      color: #2c2c54;
+    }
+    main {
+      padding: 30px;
+    }
+    section {
+      display: none;
+      background: white;
+      border-radius: 15px;
+      padding: 20px;
+      max-width: 800px;
+      margin: 30px auto;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+      text-align: left;
+    }
+    button {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 15px;
+      margin: 6px;
+      cursor: pointer;
+      transition: 0.3s;
+      font-weight: bold;
+    }
+    button:hover {
+      transform: scale(1.05);
+      opacity: 0.9;
+    }
+    input, textarea, select {
+      width: 95%;
+      padding: 8px;
+      margin: 6px 0;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+    iframe {
+      width: 100%;
+      height: 315px;
+      border-radius: 10px;
+      margin-top: 10px;
+    }
+    img {
+      width: 100%;
+      max-width: 700px;
+      border-radius: 10px;
+      margin-top: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+    .center { text-align: center; }
+    .card {
+      background: rgba(255,255,255,0.9);
+      border-radius: 12px;
+      padding: 25px;
+      margin: 20px auto;
+      max-width: 600px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+    .score-box {
+      background: #e8f0fe;
+      padding: 10px;
+      border-radius: 10px;
+      margin-top: 15px;
+      text-align: center;
+      font-weight: bold;
+      color: #2c2c54;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🌟 Media Pembelajaran Digital 🌟</h1>
+    <p>Platform sederhana untuk guru & murid - belajar, absen, dan kuis!</p>
+  </header>
+
+  <main>
+    <!-- BERANDA -->
+    <div id="home" class="center">
+      <div class="card">
+        <h2>Selamat Datang!</h2>
+        <p>Pilih peran Anda untuk mulai menggunakan media pembelajaran digital ini.</p>
+        <button onclick="showGuru()">Masuk Sebagai Guru</button>
+        <button onclick="showMurid()">Masuk Sebagai Murid</button>
+      </div>
+    </div>
+
+    <!-- PANEL GURU -->
+    <section id="guruSection">
+      <h2>Panel Guru</h2>
+      <div class="center">
+        <button onclick="showMateri()">Materi</button>
+        <button onclick="showAbsensi()">Absensi</button>
+        <button onclick="showBuatQuiz()">Buat Kuis</button>
+        <button onclick="lihatNilai()">Lihat Nilai</button>
+        <button onclick="kembali()">Kembali ke Beranda</button>
+      </div>
+      <div id="guruContent"></div>
+    </section>
+
+    <!-- PANEL MURID -->
+    <section id="muridSection">
+      <h2>Panel Murid</h2>
+      <div class="center">
+        <button onclick="showMateriMurid()">Lihat Materi</button>
+        <button onclick="isiAbsensi()">Isi Absensi</button>
+        <button onclick="kerjakanQuiz()">Kerjakan Kuis</button>
+        <button onclick="kembali()">Kembali ke Beranda</button>
+      </div>
+      <div id="muridContent"></div>
+    </section>
+  </main>
+
+  <script>
+    // ===== Data Penyimpanan =====
+    let materiGuru = { judul: "", isi: "", gambar: "", pdf: "", youtube: "" };
+    let absensiList = [];
+    let kuis = [];
+    let nilaiMurid = [];
+
+    // ===== Navigasi =====
+    function showGuru() {
+      document.getElementById("home").style.display = "none";
+      document.getElementById("guruSection").style.display = "block";
+    }
+    function showMurid() {
+      document.getElementById("home").style.display = "none";
+      document.getElementById("muridSection").style.display = "block";
+    }
+    function kembali() {
+      document.getElementById("guruSection").style.display = "none";
+      document.getElementById("muridSection").style.display = "none";
+      document.getElementById("home").style.display = "block";
+    }
+
+    // ===== PANEL GURU =====
+    function showMateri() {
+      const div = document.getElementById("guruContent");
+      div.innerHTML = `
+        <h3>Buat atau Edit Materi</h3>
+        <input id="judulMateri" placeholder="Judul materi" value="${materiGuru.judul}"><br>
+        <textarea id="isiMateri" rows="4" placeholder="Isi materi...">${materiGuru.isi}</textarea><br>
+        <input id="gambarMateri" placeholder="Link gambar (opsional)" value="${materiGuru.gambar}"><br>
+        <input id="pdfMateri" placeholder="Link PDF (opsional)" value="${materiGuru.pdf}"><br>
+        <input id="youtubeMateri" placeholder="Link YouTube (opsional)" value="${materiGuru.youtube}"><br>
+        <button onclick="simpanMateri()">Simpan Materi</button>
+      `;
+    }
+
+    function simpanMateri() {
+      materiGuru = {
+        judul: document.getElementById("judulMateri").value,
+        isi: document.getElementById("isiMateri").value,
+        gambar: document.getElementById("gambarMateri").value,
+        pdf: document.getElementById("pdfMateri").value,
+        youtube: document.getElementById("youtubeMateri").value
+      };
+      alert("✅ Materi berhasil disimpan!");
+    }
+
+    function showAbsensi() {
+      const div = document.getElementById("guruContent");
+      let list = absensiList.map(a => `<li>${a}</li>`).join("");
+      div.innerHTML = `<h3>Daftar Absensi Murid</h3><ul>${list || "<i>Belum ada absensi</i>"}</ul>`;
+    }
+
+    // === QUIZ (Pilihan Ganda) ===
+    function showBuatQuiz() {
+      const div = document.getElementById("guruContent");
+      div.innerHTML = `
+        <h3>Buat Kuis Pilihan Ganda</h3>
+        <input id="soal" placeholder="Tulis pertanyaan..."><br>
+        <input id="pilA" placeholder="Pilihan A"><br>
+        <input id="pilB" placeholder="Pilihan B"><br>
+        <input id="pilC" placeholder="Pilihan C"><br>
+        <input id="pilD" placeholder="Pilihan D"><br>
+        <select id="jawabanBenar">
+          <option value="">Pilih jawaban benar</option>
+          <option value="A">A</option>
+          <option value="B">B</option>
+          <option value="C">C</option>
+          <option value="D">D</option>
+        </select><br>
+        <button onclick="tambahSoal()">Tambah Soal</button>
+        <hr>
+        <h4>Daftar Soal:</h4>
+        <ul id="listSoal">${kuis.map(q => `<li>${q.soal}</li>`).join("")}</ul>
+      `;
+    }
+
+    function tambahSoal() {
+      const soal = document.getElementById("soal").value;
+      const pilA = document.getElementById("pilA").value;
+      const pilB = document.getElementById("pilB").value;
+      const pilC = document.getElementById("pilC").value;
+      const pilD = document.getElementById("pilD").value;
+      const benar = document.getElementById("jawabanBenar").value;
+      if (!soal || !pilA || !pilB || !pilC || !pilD || !benar) return alert("Isi semua kolom sebelum menambah soal!");
+      kuis.push({ soal, pilihan: { A: pilA, B: pilB, C: pilC, D: pilD }, benar });
+      showBuatQuiz();
+    }
+
+    function lihatNilai() {
+      const div = document.getElementById("guruContent");
+      let list = nilaiMurid.map(n => `<li>${n.nama} : ${n.nilai}</li>`).join("");
+      div.innerHTML = `<h3>Nilai Murid</h3><ul>${list || "<i>Belum ada nilai</i>"}</ul>`;
+    }
+
+    // ===== PANEL MURID =====
+    function showMateriMurid() {
+      const div = document.getElementById("muridContent");
+      if (!materiGuru.judul) {
+        div.innerHTML = "<p><i>Belum ada materi dari guru.</i></p>";
+        return;
+      }
+      let html = `
+        <h3>${materiGuru.judul}</h3>
+        <p>${materiGuru.isi}</p>
+      `;
+      if (materiGuru.gambar) html += `<img src="${materiGuru.gambar}" alt="Gambar materi">`;
+      if (materiGuru.pdf) html += `<p><a href="${materiGuru.pdf}" target="_blank">Buka File PDF</a></p>`;
+      if (materiGuru.youtube) {
+        const embed = materiGuru.youtube.replace("watch?v=", "embed/");
+        html += `<iframe src="${embed}" allowfullscreen></iframe>`;
+      }
+      div.innerHTML = html;
+    }
+
+    function isiAbsensi() {
+      const nama = prompt("Masukkan nama kamu:");
+      if (nama) {
+        absensiList.push(nama);
+        alert("✅ Absensi berhasil dikirim!");
+      }
+    }
+
+    function kerjakanQuiz() {
+      const div = document.getElementById("muridContent");
+      if (kuis.length === 0) {
+        div.innerHTML = "<p><i>Belum ada kuis dari guru.</i></p>";
+        return;
+      }
+      let formHTML = `<h3>Kuis Pilihan Ganda</h3><form id='quizForm'>`;
+      kuis.forEach((q, i) => {
+        formHTML += `
+          <p><b>${i+1}. ${q.soal}</b></p>
+          <label><input type="radio" name="soal${i}" value="A"> A. ${q.pilihan.A}</label><br>
+          <label><input type="radio" name="soal${i}" value="B"> B. ${q.pilihan.B}</label><br>
+          <label><input type="radio" name="soal${i}" value="C"> C. ${q.pilihan.C}</label><br>
+          <label><input type="radio" name="soal${i}" value="D"> D. ${q.pilihan.D}</label><br><br>
+        `;
+      });
+      formHTML += `<button type="button" onclick="kirimJawaban()">Kirim Jawaban</button></form>`;
+      div.innerHTML = formHTML;
+    }
+
+    function kirimJawaban() {
+      const nama = prompt("Masukkan nama kamu:");
+      let benar = 0;
+      kuis.forEach((q, i) => {
+        const jawaban = document.querySelector(`input[name='soal${i}']:checked`);
+        if (jawaban && jawaban.value === q.benar) benar++;
+      });
+      const nilai = Math.round((benar / kuis.length) * 100);
+      nilaiMurid.push({ nama, nilai });
+      alert(`Kuis selesai! Nilai kamu: ${nilai}`);
+      document.getElementById("muridContent").innerHTML = `<div class="score-box">Nilai Kamu: ${nilai}</div>`;
+    }
+  </script>
+</body>
+</html>
